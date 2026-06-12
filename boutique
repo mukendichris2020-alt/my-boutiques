@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ma Boutique de Mode Chic</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+            color: #333;
+            overflow-x: hidden; /* Évite les bugs de défilement avec le panier caché */
+        }
+
+        /* BANDEAU DÉFILANT TOUT EN HAUT */
+        .bandeau-defilant {
+            background-color: #c5a880; 
+            color: #111;
+            white-space: nowrap;
+            overflow: hidden;
+            box-sizing: border-box;
+            padding: 8px 0;
+            font-weight: bold;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        .bandeau-defilant span {
+            display: inline-block;
+            padding-left: 100%;
+            animation: defilement 15s linear infinite;
+        }
+
+        @keyframes defilement {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-100%, 0); }
+        }
+
+        /* Barre de navigation */
+        .navbar {
+            background-color: #111;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar .logo {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .navbar .panier-status {
+            background-color: #c5a880;
+            color: #111;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .navbar .panier-status:hover {
+            background-color: #bfa075;
+        }
+
+        /* Bannière principale */
+        .hero {
+            background-color: #f0ebe1;
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: 36px;
+            color: #111;
+            text-transform: uppercase;
+        }
+
+        /* Conteneur principal */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .titre-section {
+            border-bottom: 2px solid #c5a880;
+            padding-bottom: 5px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 20px;
+            text-transform: uppercase;
+            color: #111;
+            letter-spacing: 1px;
+        }
+
+        /* ZONE DE DÉFILEMENT HORIZONTAL POUR LES ARTICLES */
+        .zone-defilement-horizontal {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 15px;
+            scroll-behavior: smooth;
+        }
+
+        .zone-defilement-horizontal::-webkit-scrollbar {
+            height: 8px;
+        }
+        .zone-defilement-horizontal::-webkit-scrollbar-thumb {
+            background: #c5a880;
+            border-radius: 4px;
+        }
+        .zone-defilement-horizontal::-webkit-scrollbar-track {
+            background: #eee;
+        }
+
+        /* Carte Produit */
+        .carte-produit {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            text-align: center;
+            padding-bottom: 15px;
+            flex: 0 0 240px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .carte-produit:hover {
+            transform: translateY(-5px);
+        }
+
+        .carte-produit img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            background-color: #eaeaea;
+        }
+
+        .carte-produit h3 {
+            margin: 12px 0 4px 0;
+            font-size: 15px;
+            padding: 0 10px;
+        }
+
+        .carte-produit .prix {
+            font-size: 17px;
+            font-weight: bold;
+            color: #111;
+            margin-bottom: 12px;
+        }
+
+        .carte-produit button {
+            background-color: #111;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 85%;
+            margin: 0 auto;
+        }
+
+        .carte-produit button:hover {
+            background-color: #c5a880;
+            color: #111;
+        }
+
+        /* ==========================================
+           NOUVEAU : MENU LATÉRAL DU PANIER GLISSANT
+           ========================================== */
+        .volet-panier {
+            position: fixed;
+            top: 0;
+            right: -360px; /* Caché à l'écran par défaut */
+            width: 330px;
+            height: 100vh;
+            background-color: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.15);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.4s ease; /* Animation fluide de glissement */
+        }
+
+        /* Classe CSS activée par JavaScript pour ouvrir le panier */
+        .volet-panier.ouvert {
+            right: 0;
+        }
+
+        .panier-entete {
+            background-color: #111;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panier-entete h2 { margin: 0; font-size: 18px; text-transform: uppercase; }
+        
+        .btn-fermer {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 26px;
+            cursor: pointer;
+        }
+
+        .panier-corps {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto; /* Permet de scroller vers le bas si le panier est plein */
+        }
+
+        .article-selectionne {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+
+        /* FORMULAIRE DE LIVRAISON CLIENT */
+        .formulaire-client {
+            margin-top: 25px;
+            border-top: 2px dashed #c5a880;
+            padding-top: 15px;
+        }
+
+        .formulaire-client h3 {
+            font-size: 15px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            color: #111;
+        }
+
+        .formulaire-client label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #555;
+        }
+
+        .formulaire-client input {
+            width: 90%;
+            padding: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+
+        .panier-total {
+            padding: 20px;
+            background-color: #f5f5f5;
+            border-top: 1px solid #ddd;
+        }
+
+        .total-ligne {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .btn-commander {
+            background-color: #c5a880;
+            color: #111;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-commander:hover {
+            background-color: #111;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bandeau-defilant">
+        <span>✨ LIVRAISON RAPIDE DISPONIBLE • PROMOTION EXCEPTIONNELLE SUR LES BASKETS ET LES SACS • NOUVELLE COLLECTION COMPLÈTE ✨</span>
+    </div>
+
+    <div class="navbar">
+        <div class="logo">MODE & ÉLÉGANCE</div>
+        <!-- Au clic, on appelle la fonction pour ouvrir le panneau -->
+        <div class="panier-status" id="panierCompteur" onclick="ouvrirPanier()">Mon Panier (0)</div>
+    </div>
+
+    <!-- ==========================================
+       NOUVEAU : STRUCTURE DU PANIER LATÉRAL (VOLET)
+       ========================================== -->
+    <div class="volet-panier" id="voletPanier">
+        <div class="panier-entete">
+            <h2>Votre Panier</h2>
+            <button class="btn-fermer" onclick="fermerPanier()">×</button>
+        </div>
+        
+        <div class="panier-corps">
+            <!-- Zone où les articles choisis s'afficheront dynamiquement -->
+            <div id="listeArticlesPanier">
+                <p style="text-align: center; color: #888; font-style: italic;">Votre panier est vide.</p>
+            </div>
+
+            <!-- Formulaire pour les coordonnées du client -->
+            <div class="formulaire-client">
+                <h3>Infos de Livraison</h3>
+                
+                <label for="clientNom">Nom & Post-nom :</label>
+                <input type="text" id="clientNom" placeholder="Ex: Kapena Chris">
+
+                <label for="clientPrenom">Prénom :</label>
+                <input type="text" id="clientPrenom" placeholder="Ex: Mukendi">
+
+                <label for="clientAdresse">Adresse complète de livraison :</label>
+                <input type="text" id="clientAdresse" placeholder="N°, Avenue, Quartier, Ville">
+
+                <label for="clientTelephone">Numéro de téléphone :</label>
+                <input type="tel" id="clientTelephone" placeholder="Ex: +243 820 000 000">
+            </div>
+        </div>
+
+        <div class="panier-total">
+            <div class="total-ligne">
+                <span>Total :</span>
+                <span id="panierTotal">0 $</span>
+            </div>
+            <!-- Bouton pour envoyer la commande finale -->
+            <button class="btn-commander" onclick="envoyerCommandeWhatsApp()">Envoyer la commande via WhatsApp</button>
+        </div>
+    </div>
+
+    <div class="hero">
+        <h1>Boutique Officielle</h1>
+        <p>Faites défiler les catégories pour découvrir nos articles exclusifs.</p>
+    </div>
+
+    <div class="container">
+        
+        <!-- ====== SECTION VÊTEMENTS (Étape 1 appliquée : Ajout du nom et prix dans la fonction) ====== -->
+        <h2 class="titre-section">👗 Nos Vêtements Chic</h2>
+        <div class="zone-defilement-horizontal">
+            <div class="carte-produit"><img src="H1.jpg" alt="Vetement 1"><h3>Vêtement Modèle Un</h3><div class="prix">45 $</div><button onclick="ajouterAuPanier('Vêtement Modèle Un', 45)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="H2.jpg" alt="Vetement 2"><h3>Vêtement Modèle Deux</h3><div class="prix">50 $</div><button onclick="ajouterAuPanier('Vêtement Modèle Deux', 50)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="H3.jpg" alt="Vetement 3"><h3>Vêtement Tendance</h3><div class="prix">40 $</div><button onclick="ajouterAuPanier('Vêtement Tendance', 40)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="H4.jpg" alt="Vetement 4"><h3>Robe de Soirée Élite</h3><div class="prix">65 $</div><button onclick="ajouterAuPanier('Robe de Soirée Élite', 65)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="H5.jpg" alt="Vetement 5"><h3>Veste Collection Luxe</h3><div class="prix">75 $</div><button onclick="ajouterAuPanier('Veste Collection Luxe', 75)">Ajouter au panier</button></div>
+        </div>
+
+        <!-- ====== SECTION SACS ====== -->
+        <h2 class="titre-section">👜 Nos Sacs Élégants</h2>
+        <div class="zone-defilement-horizontal">
+            <div class="carte-produit"><img src="sac1.jpg" alt="Sac 1"><h3>Sac Cuir Classique</h3><div class="prix">60 $</div><button onclick="ajouterAuPanier('Sac Cuir Classique', 60)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="sac2.jpg" alt="Sac 2"><h3>Sac à Main Prestige</h3><div class="prix">85 $</div><button onclick="ajouterAuPanier('Sac à Main Prestige', 85)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="sac3.jpg" alt="Sac 3"><h3>Pochette de Sortie</h3><div class="prix">35 $</div><button onclick="ajouterAuPanier('Pochette de Sortie', 35)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="SAC4.jpg" alt="Sac 4"><h3>Sac Cabas Moderne</h3><div class="prix">55 $</div><button onclick="ajouterAuPanier('Sac Cabas Moderne', 55)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="SAC5.jpg" alt="Sac 5"><h3>Sac à Dos Élégant</h3><div class="prix">45 $</div><button onclick="ajouterAuPanier('Sac à Dos Élégant', 45)">Ajouter au panier</button></div>
+        </div>
+
+        <!-- ====== SECTION BABOUCHES ====== -->
+        <h2 class="titre-section">👡 Nos Babouches Traditionnelles</h2>
+        <div class="zone-defilement-horizontal">
+            <div class="carte-produit"><img src="B1.jpg" alt="Babouche 1"><h3>Babouche Tradition Or</h3><div class="prix">20 $</div><button onclick="ajouterAuPanier('Babouche Tradition Or', 20)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="B2.jpg" alt="Babouche 2"><h3>Babouche Confort</h3><div class="prix">25 $</div><button onclick="ajouterAuPanier('Babouche Confort', 25)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="B3.jpg" alt="Babouche 3"><h3>Babouche Royale</h3><div class="prix">30 $</div><button onclick="ajouterAuPanier('Babouche Royale', 30)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="B4.jpg" alt="Babouche 4"><h3>Babouche Safari</h3><div class="prix">22 $</div><button onclick="ajouterAuPanier('Babouche Safari', 22)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="B5.jpg" alt="Babouche 5"><h3>Sandalette Légère</h3><div class="prix">18 $</div><button onclick="ajouterAuPanier('Sandalette Légère', 18)">Ajouter au panier</button></div>
+        </div>
+
+        <!-- ====== SECTION TALONS ====== -->
+        <h2 class="titre-section">👠 Nos Chaussures à Talon</h2>
+        <div class="zone-defilement-horizontal">
+            <div class="carte-produit"><img src="T1.jpg" alt="Talon 1"><h3>Talon Aiguille Noir</h3><div class="prix">35 $</div><button onclick="ajouterAuPanier('Talon Aiguille Noir', 35)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="T2.jpg" alt="Talon 2"><h3>Talon Soirée Glamour</h3><div class="prix">45 $</div><button onclick="ajouterAuPanier('Talon Soirée Glamour', 45)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="T3.jpg" alt="Talon 3"><h3>Escarpin Prestige</h3><div class="prix">50 $</div><button onclick="ajouterAuPanier('Escarpin Prestige', 50)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="T4.jpg" alt="Talon 4"><h3>Talon Cristal</h3><div class="prix">55 $</div><button onclick="ajouterAuPanier('Talon Cristal', 55)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="T5.jpg" alt="Talon 5"><h3>Compensée Été</h3><div class="prix">40 $</div><button onclick="ajouterAuPanier('Compensée Été', 40)">Ajouter au panier</button></div>
+        </div>
+
+        <!-- ====== SECTION BASKETS ====== -->
+        <h2 class="titre-section">👟 Nos Baskets Tendances</h2>
+        <div class="zone-defilement-horizontal">
+            <div class="carte-produit"><img src="BAS.jpg" alt="Basket 1"><h3>Basket Run Confort</h3><div class="prix">50 $</div><button onclick="ajouterAuPanier('Basket Run Confort', 50)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="BAS2.jpg" alt="Basket 2"><h3>Basket Sport Pro</h3><div class="prix">65 $</div><button onclick="ajouterAuPanier('Basket Sport Pro', 65)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="BAS3.jpg" alt="Basket 3"><h3>Sneaker Street Urban</h3><div class="prix">55 $</div><button onclick="ajouterAuPanier('Sneaker Street Urban', 55)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="BAS4.jpg" alt="Basket 4"><h3>Basket Air Dynamique</h3><div class="prix">70 $</div><button onclick="ajouterAuPanier('Basket Air Dynamique', 70)">Ajouter au panier</button></div>
+            <div class="carte-produit"><img src="BAS5.jpg" alt="Basket 5"><h3>Sneaker White Class</h3><div class="prix">60 $</div><button onclick="ajouterAuPanier('Sneaker White Class', 60)">Ajouter au panier</button></div>
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+       NOUVEAU : LES SCRIPTS D'INTERACTION (JAVASCRIPT)
+       ========================================== -->
+    <script>
+        // Le tableau (ou la liste) qui garde en mémoire les articles choisis
+        let panier = [];
+
+        // 1. Fonction pour ajouter un produit dans notre liste mémoire
+        function ajouterAuPanier(nomProduit, prixProduit) {
+            panier.push({ nom: nomProduit, prix: prixProduit });
+            
+            // Met à jour le nombre dans la barre noire
+            document.getElementById('panierCompteur').innerText = "Mon Panier (" + panier.length + ")";
+            
+            // Actualise immédiatement ce qui s'affiche à l'intérieur du volet
+            mettreAJourVisuelPanier();
+            
+            alert('"' + nomProduit + '" a été ajouté à votre panier.');
+        }
+
+        // 2. Fonctions pour ouvrir et fermer le volet du panier
+        function ouvrirPanier() {
+            document.getElementById('voletPanier').classList.add('ouvert');
+        }
+
+        function fermerPanier() {
+            document.getElementById('voletPanier').classList.remove('ouvert');
+        }
+
+        // 3. Fonction pour générer le texte HTML des articles sélectionnés dans le panier
+        function mettreAJourVisuelPanier() {
+            const zoneListe = document.getElementById('listeArticlesPanier');
+            const zoneTotal = document.getElementById('panierTotal');
+            
+            if (panier.length === 0) {
+                zoneListe.innerHTML = '<p style="text-align: center; color: #888; font-style: italic;">Votre panier est vide.</p>';
+                zoneTotal.innerText = "0 $";
+                return;
+            }
+
+            // Vider le texte par défaut pour réécrire la liste propre
+            zoneListe.innerHTML = "";
+            let totalFacture = 0;
+
+            // Boucler sur chaque élément présent dans le tableau panier
+            panier.forEach((article) => {
+                totalFacture += article.prix;
+                zoneListe.innerHTML += `
+                    <div class="article-selectionne">
+                        <span><strong>${article.nom}</strong></span>
+                        <span>${article.prix} $</span>
+                    </div>
+                `;
+            });
+
+            // Afficher le total mis à jour
+            zoneTotal.innerText = totalFacture + " $";
+        }
+
+        // 4. Fonction cruciale : Construction et envoi du message WhatsApp
+        function envoyerCommandeWhatsApp() {
+            // Vérifier d'abord si le panier contient quelque chose
+            if (panier.length === 0) {
+                alert("Votre panier est vide ! Choisissez d'abord des articles.");
+                return;
+            }
+
+            // Récupérer les valeurs écrites dans le formulaire par le client
+            const nom = document.getElementById('clientNom').value.trim();
+            const prenom = document.getElementById('clientPrenom').value.trim();
+            const adresse = document.getElementById('clientAdresse').value.trim();
+            const telephone = document.getElementById('clientTelephone').value.trim();
+
+            // Vérifier que tous les champs du formulaire sont remplis
+            if (nom === "" || prenom === "" || adresse === "" || telephone === "") {
+                alert("Veuillez remplir toutes vos informations de livraison avant de valider.");
+                return;
+            }
+
+            // --- CONFIGURATION : METS TON NUMÉRO DE TÉLÉPHONE ICI ---
+            // Format international sans le signe "+", sans espaces ni zéros au début.
+            // Exemple pour la RDC (243...) : '243820000000'
+            const monNumeroWhatsApp = '243812181443'; 
+
+            // Construire la liste textuelle des articles pour le message
+            let listeArticlesTexte = "";
+            let totalCommande = 0;
+            
+            panier.forEach((item, index) => {
+                listeArticlesTexte += `- ${item.nom} (${item.prix} $)\n`;
+                totalCommande += item.prix;
+            });
+
+            // Structurer le texte complet qui sera envoyé au vendeur
+            let messageAEnvoyer = `Bonjour *MODE & ÉLÉGANCE*, voici une nouvelle commande :\n\n`;
+            messageAEnvoyer += `👤 *Client :* ${prenom} ${nom}\n`;
+            messageAEnvoyer += `📍 *Adresse de livraison :* ${adresse}\n`;
+            messageAEnvoyer += `📞 *Téléphone :* ${telephone}\n\n`;
+            messageAEnvoyer += `🛒 *Articles commandés :*\n${listeArticlesTexte}\n`;
+            messageAEnvoyer += `💰 *Montant Total :* ${totalCommande} $`;
+
+            // Encoder le texte pour qu'il soit lisible dans une adresse URL web
+            const messageEncode = encodeURIComponent(messageAEnvoyer);
+
+            // Créer le lien officiel WhatsApp de redirection automatique
+            const lienWhatsApp = `https://wa.me/${monNumeroWhatsApp}?text=${messageEncode}`;
+
+            // Ouvrir une nouvelle page ou l'application WhatsApp directement
+            window.open(lienWhatsApp, '_blank');
+        }
+    </script>
+
+</body>
+</html>
